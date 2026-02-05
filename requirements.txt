@@ -1,0 +1,13 @@
+# Core dependencies
+numpy>=1.21.0,<2.0.0
+opencv-python>=4.5.0,<4.10.0
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# OCR Engine
+fast-plate-ocr[onnx]>=0.1.0
+onnxruntime>=1.17.0
+
+# UI
+PyQt5>=5.15.0

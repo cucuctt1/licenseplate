@@ -1,0 +1,65 @@
+# Training Configuration for RTX 3050 Laptop (4GB + 2GB shared)
+# Optimized for memory efficiency
+
+# Dataset
+dataset:
+  name: "Chars74K"
+  kaggle_dataset: "supreethrao/chars74kdigitsenglish"
+  # Alternative: "thomasqazwsxedc/chars74k-image-dataset"
+  
+# Model Architecture
+model:
+  name: "LightweightCNN_v2"
+  input_size: [30, 20]  # height, width
+  channels: 1  # grayscale
+  num_classes: 36  # 0-9 + A-Z
+  
+  # Architecture params (lightweight for 4GB VRAM)
+  base_channels: 32
+  num_blocks: 3
+  dropout: 0.4
+  use_batch_norm: true
+
+# Training params optimized for RTX 3050 4GB
+training:
+  epochs: 50
+  batch_size: 64  # Safe for 4GB VRAM
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  
+  # Learning rate scheduler
+  scheduler:
+    type: "cosine"
+    warmup_epochs: 3
+    min_lr: 0.00001
+  
+  # Early stopping
+  early_stopping:
+    patience: 10
+    min_delta: 0.001
+
+# Data augmentation
+augmentation:
+  enabled: true
+  rotation_range: 10
+  shift_range: 0.1
+  scale_range: [0.9, 1.1]
+  noise_factor: 0.05
+  
+# Memory optimization for RTX 3050
+memory:
+  mixed_precision: true  # FP16 training
+  gradient_checkpointing: false
+  pin_memory: true
+  num_workers: 2  # Reduce for laptop
+  
+# Validation
+validation:
+  split: 0.15
+  eval_every: 1
+
+# Output
+output:
+  model_path: "model/ocr_cnn.pt"
+  checkpoint_dir: "checkpoints"
+  save_best_only: true

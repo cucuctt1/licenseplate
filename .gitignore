@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# PyTorch
+*.pth
+*.pt
+!model/*.pt
+
+# ONNX
+*.onnx
+
+# Dataset and training outputs (large files)
+training/dataset1/
+training/samples/
+unused/
+
+# Temp files
+*.tmp
+*.temp
+*.log
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credentials
+*.json
+!train_config.yaml
+
+# Debug outputs
+debug_output/
+pipeline_test_output/
+*.png
+!README_images/*.png
+
+# Model weights (keep only in model/)
+runs/
+model/knn_flattened.txt
+*.pt
+*.pth
+*.zip
+dataset/
+models/
+weights/
