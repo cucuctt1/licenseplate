@@ -73,9 +73,9 @@ pipeline_test_output/
 # Model weights (keep only in model/)
 runs/
 model/knn_flattened.txt
-*.pt
 *.pth
 *.zip
+*.rar
 dataset/
 models/
 weights/
