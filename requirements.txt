@@ -11,3 +11,6 @@ onnxruntime>=1.17.0
 
 # UI
 PyQt5>=5.15.0
+
+# Location detection
+geocoder>=1.38.0

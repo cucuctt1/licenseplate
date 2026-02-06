@@ -79,3 +79,4 @@ model/knn_flattened.txt
 dataset/
 models/
 weights/
+outputs/

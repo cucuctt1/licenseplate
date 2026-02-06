@@ -2,6 +2,7 @@
 """PyQt5 UI for license plate OCR using FastPlateOCR."""
 
 import sys
+import time
 from pathlib import Path
 
 # Import onnxruntime BEFORE PyQt5 to avoid DLL conflicts on Windows
@@ -15,6 +16,9 @@ import numpy as np
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 from runtime.api import PlateReader
+from runtime.province import get_province
+from runtime.location import get_location_string
+from runtime import csv_logger
 
 PROJECT_ROOT = Path(__file__).parent
 
@@ -111,6 +115,10 @@ class PlateOcrWindow(QtWidgets.QMainWindow):
         self.btn_camera.setEnabled(False)
         btn_layout.addWidget(self.btn_camera)
 
+        self.btn_view_records = QtWidgets.QPushButton("View Records")
+        self.btn_view_records.clicked.connect(self.open_csv_viewer)
+        btn_layout.addWidget(self.btn_view_records)
+
         # Bottom panel: batch list + camera placeholder
         bottom_split = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
         main_layout.addWidget(bottom_split, stretch=2)
@@ -182,10 +190,12 @@ class PlateOcrWindow(QtWidgets.QMainWindow):
             return
 
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
+        start_time = time.time()
         try:
             result = self.reader.read_plate_from_array(self.current_image)
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
+        processing_time = time.time() - start_time
 
         if result.plate_crop.size == 0:
             QtWidgets.QMessageBox.information(self, "No Plate", "No plate detected.")
@@ -201,10 +211,32 @@ class PlateOcrWindow(QtWidgets.QMainWindow):
         # Show crop
         self.set_image(self.crop_label, result.plate_crop)
 
+        # Get province from plate text
+        province = get_province(result.text)
+        province_str = province if province else "Unknown"
+
+        # Get device location
+        location = get_location_string()
+
+        # Save to CSV
+        try:
+            csv_logger.log_record(
+                input_image=self.current_image,
+                plate_image=result.plate_crop,
+                plate_text=result.text,
+                province=province_str,
+                processing_time=processing_time,
+                location=location
+            )
+        except Exception as e:
+            print(f"[ERROR] Failed to log record: {e}")
+
         # Info
         info_text = (
             f"Plate: {result.text}\n"
+            f"Province: {province_str}\n"
             f"Confidence: {result.confidence:.2%}\n"
+            f"Processing: {processing_time:.3f}s\n"
             f"BBox: {result.bbox}"
         )
         print(f"[DEBUG] Setting info text: {info_text}")
@@ -236,6 +268,12 @@ class PlateOcrWindow(QtWidgets.QMainWindow):
         if self.display_image is not None:
             self.set_image(self.input_label, self.display_image)
         super().resizeEvent(event)
+
+    def open_csv_viewer(self):
+        """Open the CSV viewer window."""
+        from csv_viewer import CSVViewerWindow
+        self.viewer = CSVViewerWindow()
+        self.viewer.show()
 
 
 def main():
